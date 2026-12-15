@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: purcell/setup-emacs@master
+        with:
+          version: "29.4"
+
+      - name: Byte-compile with warnings as errors
+        run: |
+          emacs -Q --batch -L . \
+            --eval '(setq byte-compile-error-on-warn t)' \
+            -f batch-byte-compile autotouch.el autotouch-test.el
+
+      - name: Run checkdoc
+        run: |
+          emacs -Q --batch -L . \
+            --eval '(progn
+                      (require (quote subr-x))
+                      (require (quote checkdoc))
+                      (setq checkdoc-diagnostic-buffer "*Warnings*")
+                      (checkdoc-file "autotouch.el")
+                      (when (get-buffer "*Warnings*")
+                        (with-current-buffer "*Warnings*"
+                          (let ((txt (string-trim (buffer-string))))
+                            (unless (string-empty-p txt)
+                              (princ txt)
+                              (terpri)
+                              (kill-emacs 1))))))'
+
+      - name: Run package-lint
+        run: |
+          emacs -Q --batch -L . \
+            --eval '(progn
+                      (require (quote package))
+                      (add-to-list (quote package-archives) (cons "melpa" "https://melpa.org/packages/") t)
+                      (package-initialize)
+                      (package-refresh-contents)
+                      (package-install (quote package-lint))
+                      (require (quote package-lint))
+                      (setq package-lint-main-file "autotouch.el")
+                      (package-lint-batch-and-exit))' \
+            autotouch.el
+
+      - name: Run ERT unit tests
+        run: |
+          emacs -Q --batch -L . \
+            -l autotouch-test.el \
+            -f ert-run-tests-batch-and-exit
