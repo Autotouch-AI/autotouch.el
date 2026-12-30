@@ -5,7 +5,7 @@
 
 Official Emacs Lisp client for [Autotouch AI](https://www.autotouch.ai).
 
-Autotouch is the AI-first sales engagement platform for growing sales teams. AI agents research accounts, find verified emails and mobiles, build sequences, and queue parallel-dialer calls. Reps approve every email and message before it goes out, and have the conversations.
+Autotouch is the outbound harness that puts account research, buying signals, verified emails and mobile numbers, multichannel sequences, a parallel dialer (up to 6 lines at once), and a unified inbox in one workspace—so both AI agents and reps work from the full context, whether you automate outreach or keep rep approval in the loop.
 
 - **Zero external dependencies** — built on Emacs 28.1+ built-in `url` and `json`.
 - **Interactive commands** — `M-x autotouch-check-auth`, `M-x autotouch-search-leads`, and `M-x autotouch-search-companies`.
